@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth bg-slate-950 text-slate-100">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content="Institutional risk management for prop firms — limits, kill-switch, analytics, and AI-assisted supervision."/>
+  <meta name="theme-color" content="#020617"/>
+  <title>Risk Command Center — Institutional Risk for Prop Firms</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    .desk-grid {
+      background-image: linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-display antialiased">
+  <div class="pointer-events-none fixed inset-0 desk-grid opacity-50"></div>
+  <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(34,211,238,0.12),transparent_55%)]"></div>
+
+  <header class="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+      <a href="{% url 'landing' %}" class="flex items-center gap-2 text-sm font-semibold tracking-tight text-white">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 font-mono text-xs font-bold text-cyan-300 ring-1 ring-cyan-400/30">RC</span>
+        <span>Risk Command</span>
+      </a>
+      <nav class="hidden items-center gap-8 text-sm text-slate-400 md:flex">
+        <a href="#features" class="transition hover:text-cyan-200">Features</a>
+        <a href="#pricing" class="transition hover:text-cyan-200">Pricing</a>
+        <a href="#demo" class="transition hover:text-cyan-200">Book a demo</a>
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="{% url 'login' %}" class="rounded-full px-4 py-2 text-xs font-semibold text-slate-300 transition hover:text-white">Sign in</a>
+        <a href="{% url 'landing' %}#demo" class="rounded-full bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-200 ring-1 ring-cyan-400/40 transition hover:bg-cyan-400/20">Book a demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="relative mx-auto max-w-6xl px-4 pb-20 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class="text-xs font-semibold uppercase tracking-[0.35em] text-cyan-300/90">Prop firm infrastructure</p>
+        <h1 class="mt-4 text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-6xl">
+          Institutional risk management<br class="hidden sm:inline"/> for prop firms
+        </h1>
+        <p class="mt-6 text-lg leading-relaxed text-slate-400">
+          Real-time equity surveillance, automated daily &amp; max drawdown enforcement, execution analytics, and AI-assisted trader supervision—delivered as a SaaS control plane your compliance team can trust.
+        </p>
+        <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a href="#demo" class="inline-flex items-center justify-center rounded-full bg-cyan-500/20 px-8 py-3 text-sm font-semibold text-cyan-50 ring-1 ring-cyan-400/50 transition hover:bg-cyan-400/25">Book a demo</a>
+          <a href="#features" class="inline-flex items-center justify-center rounded-full border border-slate-600 bg-slate-900/50 px-8 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-800/80">Explore features</a>
+        </div>
+        <p class="mt-8 font-mono text-[11px] text-slate-600">Evaluation-grade · Audit-friendly · Broker-agnostic adapters</p>
+      </div>
+
+      <div class="mx-auto mt-20 grid max-w-4xl gap-4 rounded-2xl border border-slate-800/90 bg-slate-900/40 p-6 ring-1 ring-white/5 sm:grid-cols-3 sm:p-8">
+        <div class="text-center sm:border-r sm:border-slate-800/80 sm:pr-4">
+          <p class="font-mono text-2xl font-semibold text-cyan-200">5s</p>
+          <p class="mt-1 text-xs text-slate-500">Risk sweep cadence</p>
+        </div>
+        <div class="text-center sm:border-r sm:border-slate-800/80 sm:px-4">
+          <p class="font-mono text-2xl font-semibold text-cyan-200">24/7</p>
+          <p class="mt-1 text-xs text-slate-500">Kill-switch readiness</p>
+        </div>
+        <div class="text-center sm:pl-4">
+          <p class="font-mono text-2xl font-semibold text-cyan-200">API</p>
+          <p class="mt-1 text-xs text-slate-500">cTrader-ready mock path</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="scroll-mt-24 border-t border-slate-800/80 bg-slate-950/50 py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl">
+          <h2 class="text-3xl font-semibold tracking-tight text-white">Everything your desk needs to scale safely</h2>
+          <p class="mt-3 text-slate-400">Built for CTOs, risk officers, and heads of trading who need limits, telemetry, and defensible process in one place.</p>
+        </div>
+        <div class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <article class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-6 ring-1 ring-white/5 transition hover:border-cyan-500/20">
+            <p class="font-mono text-xs font-semibold text-cyan-400/90">Limits</p>
+            <h3 class="mt-2 text-lg font-semibold text-white">Daily &amp; total loss rails</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Enforce intraday floors against day-open equity and max drawdown against funded ledger—before traders breach policy.</p>
+          </article>
+          <article class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-6 ring-1 ring-white/5 transition hover:border-cyan-500/20">
+            <p class="font-mono text-xs font-semibold text-cyan-400/90">Automation</p>
+            <h3 class="mt-2 text-lg font-semibold text-white">Kill-switch &amp; Celery sweeps</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Redis-backed workers evaluate accounts on a fixed cadence, flatten exposure, and halt accounts when rules trip.</p>
+          </article>
+          <article class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-6 ring-1 ring-white/5 transition hover:border-cyan-500/20">
+            <p class="font-mono text-xs font-semibold text-cyan-400/90">Analytics</p>
+            <h3 class="mt-2 text-lg font-semibold text-white">Command-center dashboards</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Equity path, P&amp;L distribution, limit rings, and execution ledger—presentation-ready for LPs and regulators.</p>
+          </article>
+          <article class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-6 ring-1 ring-white/5 transition hover:border-cyan-500/20">
+            <p class="font-mono text-xs font-semibold text-cyan-400/90">AI</p>
+            <h3 class="mt-2 text-lg font-semibold text-white">Behavioral risk scoring</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Optional LangChain + GPT‑4o readouts on recent fills for early warning on discipline and tilt patterns.</p>
+          </article>
+          <article class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-6 ring-1 ring-white/5 transition hover:border-cyan-500/20">
+            <p class="font-mono text-xs font-semibold text-cyan-400/90">Integration</p>
+            <h3 class="mt-2 text-lg font-semibold text-white">Broker adapters</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Ships with a cTrader Open API–style mock; swap in production SDK calls without changing your risk rules.</p>
+          </article>
+          <article class="rounded-2xl border border-slate-800/90 bg-slate-900/40 p-6 ring-1 ring-white/5 transition hover:border-cyan-500/20">
+            <p class="font-mono text-xs font-semibold text-cyan-400/90">Governance</p>
+            <h3 class="mt-2 text-lg font-semibold text-white">Roles &amp; audit trail</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Django admin, staff tooling, and immutable trade history hooks for internal review workflows.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="scroll-mt-24 border-t border-slate-800/80 py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <h2 class="text-3xl font-semibold tracking-tight text-white">Simple SaaS pricing</h2>
+          <p class="mt-3 text-slate-400">Annual billing available · Enterprise security &amp; SLAs on request</p>
+        </div>
+        <div class="mt-14 grid gap-8 lg:grid-cols-3">
+          <article class="flex flex-col rounded-2xl border border-slate-800/90 bg-slate-900/30 p-8 ring-1 ring-white/5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Starter</p>
+            <p class="mt-4 font-mono text-4xl font-semibold text-white">$499<span class="text-lg font-normal text-slate-500">/mo</span></p>
+            <p class="mt-2 text-sm text-slate-400">For emerging desks validating risk workflows.</p>
+            <ul class="mt-8 flex-1 space-y-3 text-sm text-slate-300">
+              <li class="flex gap-2"><span class="text-cyan-400">✓</span> Up to 50 funded accounts</li>
+              <li class="flex gap-2"><span class="text-cyan-400">✓</span> 5s risk sweeps &amp; kill-switch</li>
+              <li class="flex gap-2"><span class="text-cyan-400">✓</span> Dashboards &amp; execution ledger</li>
+              <li class="flex gap-2"><span class="text-slate-600">○</span> SSO / SAML</li>
+            </ul>
+            <a href="#demo" class="mt-8 rounded-full border border-slate-600 py-3 text-center text-sm font-semibold text-slate-200 transition hover:border-cyan-500/40 hover:text-white">Talk to sales</a>
+          </article>
+          <article class="relative flex flex-col rounded-2xl border border-cyan-500/35 bg-gradient-to-b from-cyan-950/40 to-slate-900/60 p-8 shadow-[0_0_60px_-20px_rgba(34,211,238,0.35)] ring-1 ring-cyan-500/25">
+            <span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-cyan-500/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-cyan-200 ring-1 ring-cyan-400/40">Most popular</span>
+            <p class="text-xs font-semibold uppercase tracking-wider text-cyan-300/90">Growth</p>
+            <p class="mt-4 font-mono text-4xl font-semibold text-white">$1,499<span class="text-lg font-normal text-cyan-200/60">/mo</span></p>
+            <p class="mt-2 text-sm text-cyan-100/70">For scaling programs with active risk teams.</p>
+            <ul class="mt-8 flex-1 space-y-3 text-sm text-slate-200">
+              <li class="flex gap-2"><span class="text-cyan-300">✓</span> Up to 500 funded accounts</li>
+              <li class="flex gap-2"><span class="text-cyan-300">✓</span> AI psychology &amp; priority support</li>
+              <li class="flex gap-2"><span class="text-cyan-300">✓</span> Custom limits &amp; reporting exports</li>
+              <li class="flex gap-2"><span class="text-cyan-300">✓</span> Staging + production environments</li>
+            </ul>
+            <a href="#demo" class="mt-8 rounded-full bg-cyan-500/25 py-3 text-center text-sm font-semibold text-cyan-50 ring-1 ring-cyan-400/50 transition hover:bg-cyan-400/30">Book a demo</a>
+          </article>
+          <article class="flex flex-col rounded-2xl border border-slate-800/90 bg-slate-900/30 p-8 ring-1 ring-white/5">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Enterprise</p>
+            <p class="mt-4 font-mono text-4xl font-semibold text-white">Custom</p>
+            <p class="mt-2 text-sm text-slate-400">For global firms with bespoke compliance needs.</p>
+            <ul class="mt-8 flex-1 space-y-3 text-sm text-slate-300">
+              <li class="flex gap-2"><span class="text-cyan-400">✓</span> Unlimited accounts &amp; regions</li>
+              <li class="flex gap-2"><span class="text-cyan-400">✓</span> SSO, VPC, dedicated support</li>
+              <li class="flex gap-2"><span class="text-cyan-400">✓</span> Custom integrations &amp; SLAs</li>
+              <li class="flex gap-2"><span class="text-cyan-400">✓</span> On-site or hybrid deployment</li>
+            </ul>
+            <a href="#demo" class="mt-8 rounded-full border border-slate-600 py-3 text-center text-sm font-semibold text-slate-200 transition hover:border-cyan-500/40 hover:text-white">Contact enterprise</a>
+          </article>
+        </div>
+        <p class="mt-10 text-center text-xs text-slate-600">Prices shown are illustrative for product positioning. Final terms are agreed in your order form.</p>
+      </div>
+    </section>
+
+    <section id="demo" class="scroll-mt-24 border-t border-slate-800/80 bg-slate-950/80 py-20">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <div>
+            <h2 class="text-3xl font-semibold tracking-tight text-white">Book a demo</h2>
+            <p class="mt-3 text-slate-400">Tell us about your program size, risk stack, and timeline. We’ll tailor a walkthrough of Risk Command—including live dashboards, kill-switch drills, and integration options.</p>
+            <ul class="mt-8 space-y-4 text-sm text-slate-300">
+              <li class="flex gap-3"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span> 30-minute technical deep-dive with solutions engineering</li>
+              <li class="flex gap-3"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span> Sample evaluation playbook &amp; compliance talking points</li>
+              <li class="flex gap-3"><span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-400"></span> Security &amp; data-flow overview for your IT team</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-slate-800/90 bg-slate-900/50 p-6 ring-1 ring-white/5 sm:p-8">
+            {% if messages %}
+            {% for message in messages %}
+            <div class="mb-6 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-100" role="status">{{ message }}</div>
+            {% endfor %}
+            {% endif %}
+            <form method="post" action="{% url 'landing' %}#demo" class="space-y-5">
+              {% csrf_token %}
+              <div>
+                <label for="{{ form.full_name.id_for_label }}" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Full name</label>
+                {{ form.full_name }}
+                {% if form.full_name.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.full_name.errors.0 }}</p>{% endif %}
+              </div>
+              <div>
+                <label for="{{ form.email.id_for_label }}" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Work email</label>
+                {{ form.email }}
+                {% if form.email.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.email.errors.0 }}</p>{% endif %}
+              </div>
+              <div>
+                <label for="{{ form.company.id_for_label }}" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Company</label>
+                {{ form.company }}
+                {% if form.company.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.company.errors.0 }}</p>{% endif %}
+              </div>
+              <div class="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label for="{{ form.phone.id_for_label }}" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Phone</label>
+                  {{ form.phone }}
+                </div>
+                <div>
+                  <label for="{{ form.team_size.id_for_label }}" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Desk size</label>
+                  {{ form.team_size }}
+                </div>
+              </div>
+              <div>
+                <label for="{{ form.message.id_for_label }}" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Message</label>
+                {{ form.message }}
+              </div>
+              {% if form.non_field_errors %}
+              <p class="text-sm text-rose-400">{{ form.non_field_errors.0 }}</p>
+              {% endif %}
+              <button type="submit" class="w-full rounded-full bg-cyan-500/25 py-3.5 text-sm font-semibold text-cyan-50 ring-1 ring-cyan-400/50 transition hover:bg-cyan-400/30">Request demo</button>
+              <p class="text-center text-[11px] text-slate-600">By submitting, you agree to be contacted about Risk Command. We never sell your data.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-10">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 sm:flex-row sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2 text-sm font-semibold text-white">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-500/15 font-mono text-xs font-bold text-cyan-300 ring-1 ring-cyan-400/30">RC</span>
+        Risk Command Center
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500">
+        <a href="{% url 'landing' %}#features" class="hover:text-cyan-300">Features</a>
+        <a href="{% url 'landing' %}#pricing" class="hover:text-cyan-300">Pricing</a>
+        <a href="{% url 'login' %}" class="hover:text-cyan-300">Trader login</a>
+        <a href="/admin/" class="hover:text-cyan-300">Admin</a>
+      </div>
+      <p class="text-[11px] text-slate-600">© {% now "Y" %} Risk Command. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

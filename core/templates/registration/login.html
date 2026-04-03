@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Sign in — Prop Desk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet"/>
+</head>
+<body class="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 font-['Space_Grotesk',sans-serif] antialiased">
+  <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(56,189,248,0.07),transparent_55%)]"></div>
+  <main class="relative z-10 mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
+    <header class="mb-10 text-center">
+      <p class="text-xs uppercase tracking-[0.35em] text-cyan-300/80">Prop Firm Risk OS</p>
+      <h1 class="mt-3 text-2xl font-semibold tracking-tight text-white">Sign in</h1>
+      <p class="mt-2 text-sm text-slate-400">Risk desk dashboard access</p>
+    </header>
+
+    {% if form.errors %}
+    <div class="mb-6 rounded-xl border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+      Invalid username or password.
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" class="rounded-3xl border border-slate-800/80 bg-slate-900/60 p-8 shadow-[0_0_0_1px_rgba(148,163,184,0.06)] backdrop-blur">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next|default:'/' }}"/>
+
+      <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500" for="id_username">Username</label>
+      <input
+        type="text"
+        name="username"
+        id="id_username"
+        autofocus
+        required
+        class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-white outline-none ring-0 placeholder:text-slate-600 focus:border-cyan-500/50"
+        autocomplete="username"
+      />
+
+      <label class="mt-6 block text-xs font-semibold uppercase tracking-wide text-slate-500" for="id_password">Password</label>
+      <input
+        type="password"
+        name="password"
+        id="id_password"
+        required
+        class="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-white outline-none focus:border-cyan-500/50"
+        autocomplete="current-password"
+      />
+
+      <button
+        type="submit"
+        class="mt-8 w-full rounded-xl bg-cyan-500/20 py-3 text-sm font-semibold text-cyan-100 ring-1 ring-cyan-400/40 transition hover:bg-cyan-400/25"
+      >
+        Continue
+      </button>
+    </form>
+
+    <p class="mt-8 text-center text-xs text-slate-500">
+      Staff: <a href="/admin/" class="text-cyan-300/90 hover:text-cyan-200">Django Admin</a>
+    </p>
+  </main>
+</body>
+</html>

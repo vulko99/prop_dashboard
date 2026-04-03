@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content="Prop firm risk command — equity, limits, execution analytics, kill-switch status."/>
+  <meta name="theme-color" content="#020617"/>
+  <title>Risk Command — Prop Desk</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+          boxShadow: {
+            glow: '0 0 60px -10px rgba(16,185,129,0.45)',
+            glowWarn: '0 0 45px -12px rgba(245,158,11,0.45)',
+            glowCrit: '0 0 55px -8px rgba(248,113,113,0.55)',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    .desk-grid {
+      background-image: linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .risk-meter {
+      background: conic-gradient(var(--meter-color, #22d3ee) calc(var(--meter-pct, 50) * 1%), rgba(30, 41, 59, 0.9) 0);
+    }
+  </style>
+</head>
+<body class="h-full min-h-screen bg-slate-950 antialiased">
+  <div class="pointer-events-none fixed inset-0 desk-grid opacity-40"></div>
+  <div class="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(56,189,248,0.1),transparent_50%)]"></div>
+
+  <main class="relative z-10 mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12 font-display">
+    <header class="mb-8 flex flex-col gap-4 border-b border-slate-800/80 pb-8 md:flex-row md:items-end md:justify-between">
+      <div>
+        <p class="text-xs uppercase tracking-[0.35em] text-cyan-300/80">Prop Firm Risk OS</p>
+        <h1 class="mt-2 text-3xl font-semibold tracking-tight text-white md:text-4xl">Risk command center</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-400">Live equity, limit consumption, execution analytics, and automated kill-switch telemetry—presentation-ready for funded programs and evaluation desks.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 md:gap-3">
+        <span class="rounded-full border border-slate-700/80 bg-slate-900/60 px-4 py-1.5 text-xs text-slate-300">
+          Operator <span class="font-semibold text-white">{{ request.user.username }}</span>
+        </span>
+        {% if account %}
+        <span class="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 font-mono text-[11px] font-semibold text-cyan-200/95">ACCT · {{ account_id }}</span>
+        {% endif %}
+        {% if request.user.is_staff %}
+        <a href="/admin/" class="rounded-full bg-cyan-500/10 px-4 py-2 text-xs font-semibold text-cyan-200 ring-1 ring-cyan-400/40 transition hover:bg-cyan-400/15">Admin</a>
+        {% endif %}
+        <form action="{% url 'logout' %}" method="post" class="inline">
+          {% csrf_token %}
+          <button type="submit" class="rounded-full border border-slate-600 bg-slate-900/60 px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">Log out</button>
+        </form>
+      </div>
+    </header>
+
+    {% if not account %}
+    <section class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-8 text-amber-100 shadow-glowWarn backdrop-blur">
+      <h2 class="text-lg font-semibold">No trading account linked</h2>
+      <p class="mt-2 text-sm text-amber-100/80">Create a <code class="font-mono text-amber-200">TradingAccount</code> in Django Admin for this user, then refresh this page.</p>
+    </section>
+    {% else %}
+    {{ chart_data|json_script:"dashboard-charts-data" }}
+
+    {% if not is_active %}
+    <div class="mb-6 rounded-2xl border border-red-500/40 bg-red-500/10 p-5 text-red-100 shadow-glowCrit backdrop-blur">
+      <p class="text-sm font-semibold text-red-200">Account halted — automated kill-switch fired</p>
+      <p class="mt-2 text-sm text-red-100/90">{{ halt_message|default:"Risk limits were breached; positions were flattened and trading is disabled." }}</p>
+      {% if halted_at %}
+      <p class="mt-2 font-mono text-xs text-red-200/80">Halted at {{ halted_at|date:"Y-m-d H:i:s" }} UTC</p>
+      {% endif %}
+      <p class="mt-3 text-xs text-red-200/70">To resume: in Admin, set <span class="font-mono">is_active</span>, correct balances, clear <span class="font-mono">halt_reason</span> / <span class="font-mono">halted_at</span>, then save.</p>
+    </div>
+    {% endif %}
+
+    <section class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div class="rounded-2xl border border-slate-800/90 bg-slate-900/50 p-5 ring-1 ring-white/5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Intraday return</p>
+        <p class="mt-2 font-mono text-2xl font-semibold {% if intraday_return_pct != None and intraday_return_pct < 0 %}text-rose-300{% elif intraday_return_pct != None and intraday_return_pct > 0 %}text-emerald-300{% else %}text-white{% endif %}">
+          {% if intraday_return_pct != None %}{{ intraday_return_pct|floatformat:2 }}%{% else %}—{% endif %}
+        </p>
+        <p class="mt-1 text-xs text-slate-500">vs. starting day balance</p>
+      </div>
+      <div class="rounded-2xl border border-slate-800/90 bg-slate-900/50 p-5 ring-1 ring-white/5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Buffer to daily floor</p>
+        <p class="mt-2 font-mono text-2xl font-semibold {% if buffer_to_daily_floor != None and buffer_to_daily_floor < 0 %}text-rose-300{% else %}text-cyan-200{% endif %}">
+          {% if buffer_to_daily_floor != None %}${{ buffer_to_daily_floor|floatformat:2 }}{% else %}—{% endif %}
+        </p>
+        <p class="mt-1 text-xs text-slate-500">distance to enforced intraday floor</p>
+      </div>
+      <div class="rounded-2xl border border-slate-800/90 bg-slate-900/50 p-5 ring-1 ring-white/5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Win rate (session)</p>
+        <p class="mt-2 font-mono text-2xl font-semibold text-white">
+          {% if chart_data.kpis.win_rate != None %}{{ chart_data.kpis.win_rate }}%{% else %}—{% endif %}
+        </p>
+        <p class="mt-1 text-xs text-slate-500">{{ chart_data.kpis.wins|default:0 }}W / {{ chart_data.kpis.losses|default:0 }}L · {{ chart_data.kpis.trade_count|default:0 }} fills</p>
+      </div>
+      <div class="rounded-2xl border border-slate-800/90 bg-slate-900/50 p-5 ring-1 ring-white/5">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Drawdown vs funded</p>
+        <p class="mt-2 font-mono text-2xl font-semibold text-amber-200/95">
+          {% if funded_drawdown_pct != None %}{{ funded_drawdown_pct|floatformat:2 }}%{% else %}—{% endif %}
+        </p>
+        <p class="mt-1 text-xs text-slate-500">ceiling {{ account.total_loss_limit_percent|floatformat:2 }}% of ledger</p>
+      </div>
+    </section>
+
+    <section class="grid gap-6 lg:grid-cols-3">
+      <div class="lg:col-span-2 space-y-6">
+        <article class="relative overflow-hidden rounded-3xl border border-slate-800/80 bg-gradient-to-br from-slate-900/95 via-slate-900/75 to-slate-950/95 p-6 shadow-[0_0_0_1px_rgba(148,163,184,0.06)] sm:p-8">
+          <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-cyan-500/10 blur-3xl"></div>
+          <div class="relative flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">
+                {% if equity_is_live %}Live book equity{% else %}Book equity (halted){% endif %}
+              </p>
+              <p class="mt-3 break-all font-mono text-4xl font-semibold tracking-tight text-white sm:text-5xl md:text-6xl">
+                {% if current_equity is not None %}${{ current_equity|floatformat:2 }}{% else %}—{% endif %}
+              </p>
+              <p class="mt-3 text-sm text-slate-400">
+                Start-of-day <span class="font-mono text-slate-200">${{ starting_day_balance|floatformat:2 }}</span>
+                <span class="mx-2 text-slate-600">·</span>
+                Daily budget <span class="font-mono text-emerald-300/90">{{ daily_loss_limit_percent|floatformat:2 }}%</span>
+              </p>
+            </div>
+            <div class="shrink-0">
+              {% if is_active %}
+              <span class="inline-flex items-center gap-2 rounded-full bg-emerald-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-emerald-300 ring-1 ring-emerald-400/40 shadow-glow">
+                <span class="relative flex h-2 w-2">
+                  <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+                  <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-300"></span>
+                </span>
+                Live · risk pass
+              </span>
+              {% else %}
+              <span class="inline-flex items-center gap-2 rounded-full bg-red-500/15 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-red-200 ring-1 ring-red-400/50 shadow-glowCrit">
+                <span class="h-2 w-2 rounded-full bg-red-400"></span>
+                Halted
+              </span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="relative mt-8">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span>{% if is_active %}Daily loss envelope{% else %}Envelope at halt{% endif %}</span>
+              <span class="font-mono text-slate-200">{{ loss_pct_of_day|floatformat:2 }}% / {{ daily_loss_limit_percent|floatformat:2 }}%</span>
+            </div>
+            <div class="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-800/80 ring-1 ring-slate-700/60">
+              <div
+                class="h-full rounded-full transition-all duration-700 ease-out
+                {% if bar_tone == 'safe' %}bg-gradient-to-r from-emerald-400 via-emerald-300 to-lime-300 shadow-glow
+                {% elif bar_tone == 'warn' %}bg-gradient-to-r from-amber-400 via-amber-300 to-orange-400 shadow-glowWarn
+                {% else %}bg-gradient-to-r from-red-500 via-red-400 to-rose-400 shadow-glowCrit{% endif %}"
+                style="width: {{ bar_width }}%;"
+              ></div>
+            </div>
+            <p class="mt-2 text-[11px] text-slate-500">
+              {% if is_active %}Automated flatten if equity breaches the intraday floor; Celery sweep every 5 seconds.{% else %}Trading disabled until compliance resets the account in Admin.{% endif %}
+            </p>
+          </div>
+        </article>
+
+        <div id="chart-hint" class="hidden rounded-xl border border-amber-500/25 bg-amber-500/5 px-4 py-3 text-xs text-amber-100/90">
+          Charts could not load (network or blocker). Data is still available in KPIs and the ledger below.
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-1">
+          <article class="rounded-3xl border border-slate-800/80 bg-slate-900/45 p-5 ring-1 ring-white/5 backdrop-blur sm:p-6">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-white">Equity path</h2>
+                <p class="text-xs text-slate-500">Cumulative book curve from session open through fills; endpoint ties to live equity.</p>
+              </div>
+              <div class="flex flex-wrap gap-2 text-[10px] uppercase tracking-wide">
+                <span id="badge-equity" class="hidden rounded-full border border-slate-600 bg-slate-950/60 px-2 py-1 text-slate-400">Synthetic preview</span>
+              </div>
+            </div>
+            <div class="relative mt-4 h-64 w-full min-h-[16rem] sm:h-72">
+              <canvas id="chart-equity" class="max-h-full" aria-label="Equity curve"></canvas>
+            </div>
+          </article>
+
+          <div class="grid gap-6 md:grid-cols-2">
+            <article class="rounded-3xl border border-slate-800/80 bg-slate-900/45 p-5 ring-1 ring-white/5 backdrop-blur sm:p-6">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-white">Recent trade P&amp;L</h2>
+                  <p class="text-xs text-slate-500"><span id="bar-count">{{ chart_data.tradeBars.labels|length }}</span> executions visualized</p>
+                </div>
+                <span id="badge-bars" class="hidden rounded-full border border-slate-600 bg-slate-950/60 px-2 py-1 text-[10px] uppercase tracking-wide text-slate-400">Demo fills</span>
+              </div>
+              <div class="relative mt-4 h-56 w-full min-h-[14rem]">
+                <canvas id="chart-bars" aria-label="Trade PnL"></canvas>
+              </div>
+            </article>
+            <article class="rounded-3xl border border-slate-800/80 bg-slate-900/45 p-5 ring-1 ring-white/5 backdrop-blur sm:p-6">
+              <h2 class="text-sm font-semibold text-white">Outcome mix</h2>
+              <p class="text-xs text-slate-500">Win / loss / flat allocation</p>
+              <div class="relative mx-auto mt-2 flex h-52 max-w-[14rem] min-h-[13rem] w-full items-center justify-center">
+                <canvas id="chart-winloss" aria-label="Win loss"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid gap-6 md:grid-cols-2">
+            <article class="rounded-3xl border border-slate-800/80 bg-slate-900/45 p-5 ring-1 ring-white/5 backdrop-blur sm:p-6">
+              <h2 class="text-sm font-semibold text-white">Intraday limit ring</h2>
+              <p class="text-xs text-slate-500">Share of daily loss budget consumed</p>
+              <div class="relative mx-auto mt-4 flex h-44 max-w-xs min-h-[11rem] w-full items-center justify-center">
+                <canvas id="chart-daily-ring" aria-label="Daily limit"></canvas>
+              </div>
+            </article>
+            <article class="rounded-3xl border border-slate-800/80 bg-slate-900/45 p-5 ring-1 ring-white/5 backdrop-blur sm:p-6">
+              <h2 class="text-sm font-semibold text-white">Drawdown budget ring</h2>
+              <p class="text-xs text-slate-500">Funded drawdown vs. program max</p>
+              <div class="relative mx-auto mt-4 flex h-44 max-w-xs min-h-[11rem] w-full items-center justify-center">
+                <canvas id="chart-dd-ring" aria-label="Drawdown"></canvas>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <article class="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 ring-1 ring-white/5 backdrop-blur">
+          <div class="flex flex-col gap-6 lg:flex-row">
+            <div class="flex flex-1 flex-col items-center justify-center lg:max-w-[200px]">
+              <div class="relative h-36 w-36 rounded-full p-1 ring-1 ring-slate-700/80" style="--meter-pct: {% firstof psych_score 0 %}%; --meter-color: {% if psych_score == None %}#475569{% elif psych_score <= 35 %}#34d399{% elif psych_score <= 65 %}#fbbf24{% else %}#fb7185{% endif %};">
+                <div class="risk-meter h-full w-full rounded-full"></div>
+                <div class="absolute inset-3 flex flex-col items-center justify-center rounded-full bg-slate-950/95 text-center">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Risk score</p>
+                  <p class="font-mono text-3xl font-bold text-white">{{ psych_score|default:"—" }}</p>
+                  <p class="text-[10px] text-slate-500">1–100</p>
+                </div>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 class="text-sm font-semibold text-white">Trader psychology</h2>
+                  <p class="text-xs text-slate-500">LangChain · GPT‑4o · last 10 fills</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <a href="?psych=1" class="rounded-full bg-indigo-500/15 px-4 py-2 text-xs font-semibold text-indigo-200 ring-1 ring-indigo-400/40 hover:bg-indigo-400/20">Run analysis</a>
+                  <button type="button" id="psych-btn" class="rounded-full bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-100 ring-1 ring-slate-600 hover:bg-slate-700">Fetch JSON</button>
+                </div>
+              </div>
+              {% if psych_warning %}
+              <p class="mt-4 rounded-xl border border-indigo-500/20 bg-indigo-500/5 px-4 py-3 text-sm text-indigo-100/90">{{ psych_warning }}</p>
+              {% endif %}
+              <pre id="psych-out" class="mt-4 max-h-56 overflow-auto rounded-xl border border-slate-800 bg-slate-950/80 p-4 font-mono text-[11px] text-cyan-100/90">{% if psych_analysis_text %}{{ psych_analysis_text|safe }}{% else %}Run analysis for a JSON risk &amp; behavior readout keyed to <span class="text-cyan-300">Risk Score</span> and <span class="text-cyan-300">Behavioral Warning</span>.{% endif %}</pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="rounded-3xl border border-slate-800/80 bg-slate-900/45 p-6 ring-1 ring-white/5 backdrop-blur">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Execution ledger</h2>
+              <p class="text-xs text-slate-500">Most recent closed trades (firm record)</p>
+            </div>
+            <span class="rounded-full border border-slate-700 bg-slate-950/50 px-2 py-1 font-mono text-[10px] text-slate-400">{{ recent_trades|length }} rows</span>
+          </div>
+          <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800/90">
+            <table class="min-w-full divide-y divide-slate-800 text-left text-sm">
+              <thead class="bg-slate-950/80 font-mono text-[11px] uppercase tracking-wider text-slate-500">
+                <tr>
+                  <th class="px-4 py-3">Symbol</th>
+                  <th class="px-4 py-3">Entry</th>
+                  <th class="px-4 py-3">Exit</th>
+                  <th class="px-4 py-3 text-right">P&amp;L</th>
+                  <th class="px-4 py-3 text-right">Time (UTC)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 font-mono text-xs text-slate-200">
+                {% for t in recent_trades %}
+                <tr class="hover:bg-slate-900/60">
+                  <td class="px-4 py-3 font-semibold text-white">{{ t.symbol }}</td>
+                  <td class="px-4 py-3 text-slate-400">{{ t.entry_price }}</td>
+                  <td class="px-4 py-3 text-slate-400">{{ t.exit_price }}</td>
+                  <td class="px-4 py-3 text-right {% if t.profit < 0 %}text-rose-300{% elif t.profit > 0 %}text-emerald-300{% else %}text-slate-400{% endif %}">${{ t.profit|floatformat:2 }}</td>
+                  <td class="px-4 py-3 text-right text-slate-500">{{ t.timestamp|date:"m/d H:i:s" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="5" class="px-4 py-8 text-center text-slate-500">No trades yet — ledger populates as executions are recorded.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <aside class="space-y-6">
+        <article class="rounded-3xl border border-slate-800/80 bg-slate-900/50 p-6 ring-1 ring-white/5 backdrop-blur">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.26em] text-slate-500">Limit summary</h3>
+          <ul class="mt-4 space-y-3 text-sm text-slate-300">
+            <li class="flex justify-between border-b border-slate-800 pb-2">
+              <span>Total loss cap</span>
+              <span class="font-mono text-slate-100">{{ account.total_loss_limit_percent|floatformat:2 }}%</span>
+            </li>
+            <li class="flex justify-between border-b border-slate-800 pb-2">
+              <span>Ledger (funded)</span>
+              <span class="font-mono text-slate-100">${{ account.balance|floatformat:2 }}</span>
+            </li>
+            <li class="flex justify-between">
+              <span>Last sync</span>
+              <span class="font-mono text-[11px] text-slate-400">{{ account.updated_at|date:"Y-m-d H:i:s" }} UTC</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="rounded-3xl border border-cyan-500/25 bg-gradient-to-b from-cyan-950/40 to-slate-900/60 p-6 ring-1 ring-cyan-500/20">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.26em] text-cyan-300/90">Automated risk pipeline</h3>
+          <p class="mt-2 text-xs text-cyan-100/70">Sub-five-second loop from broker book to compliance halt.</p>
+          <div class="mt-5 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-500/20 font-mono text-[10px] font-bold text-cyan-200">01</span>
+              <div class="rounded-xl border border-slate-700/80 bg-slate-950/50 px-3 py-2 text-xs text-slate-200">
+                <span class="font-semibold text-white">Liquidity feed</span>
+                <span class="text-slate-500"> · cTrader Open API (mock or live)</span>
+              </div>
+            </div>
+            <div class="ml-4 h-4 border-l border-dashed border-cyan-500/30"></div>
+            <div class="flex items-center gap-2">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-500/20 font-mono text-[10px] font-bold text-cyan-200">02</span>
+              <div class="rounded-xl border border-slate-700/80 bg-slate-950/50 px-3 py-2 text-xs text-slate-200">
+                <span class="font-semibold text-white">Normalization</span>
+                <span class="text-slate-500"> · equity vs. day-open &amp; funded rails</span>
+              </div>
+            </div>
+            <div class="ml-4 h-4 border-l border-dashed border-cyan-500/30"></div>
+            <div class="flex items-center gap-2">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-500/20 font-mono text-[10px] font-bold text-cyan-200">03</span>
+              <div class="rounded-xl border border-slate-700/80 bg-slate-950/50 px-3 py-2 text-xs text-slate-200">
+                <span class="font-semibold text-white">Safety sweep</span>
+                <span class="text-slate-500"> · Redis + Celery · 5s cadence</span>
+              </div>
+            </div>
+            <div class="ml-4 h-4 border-l border-dashed border-cyan-500/30"></div>
+            <div class="flex items-center gap-2">
+              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-rose-500/25 font-mono text-[10px] font-bold text-rose-200">04</span>
+              <div class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-100/90">
+                <span class="font-semibold text-white">Kill-switch</span>
+                <span class="text-rose-200/80"> · flatten + halt on breach</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="rounded-3xl border border-slate-800/80 bg-slate-900/40 p-6 text-sm text-slate-300 ring-1 ring-white/5">
+          <h3 class="text-xs font-semibold uppercase tracking-[0.26em] text-slate-500">Operations</h3>
+          <ul class="mt-3 space-y-2 text-xs text-slate-400">
+            <li class="flex gap-2"><span class="text-emerald-400/90">●</span> Redis broker · <span class="font-mono text-slate-300">6379</span></li>
+            <li class="flex gap-2"><span class="text-emerald-400/90">●</span> Worker · <span class="font-mono text-slate-300">core.tasks</span></li>
+            <li class="flex gap-2"><span class="text-emerald-400/90">●</span> Beat · <span class="font-mono text-slate-300">check_account_violation</span> (5s)</li>
+            <li class="flex gap-2"><span class="text-cyan-400/90">◆</span> Replace mock cTrader adapter for production</li>
+          </ul>
+        </article>
+
+        <article class="rounded-3xl border border-slate-700/80 bg-slate-950/40 p-5 text-[11px] leading-relaxed text-slate-500 ring-1 ring-white/5">
+          <p class="font-semibold uppercase tracking-wider text-slate-400">Commercial use</p>
+          <p class="mt-2">Suitable as an internal risk console or white-label evaluation UI. Confirm regulatory obligations in your jurisdiction; this software does not provide investment advice.</p>
+        </article>
+      </aside>
+    </section>
+
+    <footer class="mt-14 border-t border-slate-800/80 pt-8 text-center text-[11px] text-slate-600">
+      Prop Firm Risk OS · Evaluation-grade controls · Does not constitute investment advice
+    </footer>
+    {% endif %}
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('psych-btn');
+      var out = document.getElementById('psych-out');
+      if (btn && out) {
+        btn.addEventListener('click', async function () {
+          out.textContent = 'Calling /api/psychology/…';
+          try {
+            var res = await fetch('/api/psychology/', { credentials: 'same-origin' });
+            var data = await res.json();
+            out.textContent = JSON.stringify(data, null, 2);
+          } catch (e) {
+            out.textContent = 'Error: ' + e;
+          }
+        });
+      }
+
+      window.__riskDeskCharts = window.__riskDeskCharts || [];
+
+      function destroyCharts() {
+        (window.__riskDeskCharts || []).forEach(function (c) {
+          try { c.destroy(); } catch (e) {}
+        });
+        window.__riskDeskCharts = [];
+      }
+
+      function bootCharts() {
+        var el = document.getElementById('dashboard-charts-data');
+        var hint = document.getElementById('chart-hint');
+        if (!el || typeof Chart === 'undefined') return false;
+        var D;
+        try { D = JSON.parse(el.textContent); } catch (e) { return false; }
+
+        destroyCharts();
+
+        var grid = 'rgba(148, 163, 184, 0.12)';
+        var text = '#94a3b8';
+        Chart.defaults.color = text;
+        Chart.defaults.borderColor = grid;
+        Chart.defaults.font.family = '"JetBrains Mono", ui-monospace, monospace';
+
+        var meta = D.meta || {};
+        var be = document.getElementById('badge-equity');
+        var bb = document.getElementById('badge-bars');
+        if (be) { be.classList.toggle('hidden', !meta.syntheticEquity); }
+        if (bb) { bb.classList.toggle('hidden', !meta.syntheticBars); }
+
+        var eq = D.equityCurve;
+        if (eq && document.getElementById('chart-equity')) {
+          var cnv = document.getElementById('chart-equity');
+          var ctx = cnv.getContext('2d');
+          var grad = ctx.createLinearGradient(0, 0, 0, cnv.offsetHeight || 280);
+          grad.addColorStop(0, 'rgba(34, 211, 238, 0.38)');
+          grad.addColorStop(1, 'rgba(34, 211, 238, 0)');
+          window.__riskDeskCharts.push(new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: eq.labels,
+              datasets: [{
+                label: 'Book',
+                data: eq.values,
+                borderColor: '#22d3ee',
+                backgroundColor: grad,
+                borderWidth: 2,
+                tension: 0.35,
+                fill: true,
+                pointRadius: 0,
+                pointHoverRadius: 4,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { intersect: false, mode: 'index' },
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
+                y: { grid: { color: grid }, ticks: { callback: function (v) { return '$' + v; } } }
+              }
+            }
+          }));
+        }
+
+        var tb = D.tradeBars;
+        if (tb && document.getElementById('chart-bars')) {
+          var cols = tb.values.map(function (v) {
+            return v >= 0 ? 'rgba(52, 211, 153, 0.88)' : 'rgba(251, 113, 133, 0.92)';
+          });
+          window.__riskDeskCharts.push(new Chart(document.getElementById('chart-bars'), {
+            type: 'bar',
+            data: {
+              labels: tb.labels,
+              datasets: [{ data: tb.values, backgroundColor: cols, borderRadius: 6 }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { display: false } },
+                y: { grid: { color: grid }, ticks: { callback: function (v) { return '$' + v; } } }
+              }
+            }
+          }));
+        }
+
+        var wl = D.winLoss;
+        if (wl && document.getElementById('chart-winloss')) {
+          var sum = (wl.wins || 0) + (wl.losses || 0) + (wl.flat || 0);
+          var wlLabels = ['Wins', 'Losses', 'Flat'];
+          var wlData = [wl.wins || 0, wl.losses || 0, wl.flat || 0];
+          var wlColors = ['rgba(52, 211, 153, 0.92)', 'rgba(251, 113, 133, 0.92)', 'rgba(148, 163, 184, 0.55)'];
+          if (meta.winLossPlaceholder || sum === 0) {
+            wlLabels = ['No fills yet'];
+            wlData = [1];
+            wlColors = ['rgba(51, 65, 85, 0.85)'];
+          }
+          window.__riskDeskCharts.push(new Chart(document.getElementById('chart-winloss'), {
+            type: 'doughnut',
+            data: {
+              labels: wlLabels,
+              datasets: [{ data: wlData, backgroundColor: wlColors, borderWidth: 0 }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } }
+            }
+          }));
+        }
+
+        var dr = D.dailyRing;
+        if (dr && document.getElementById('chart-daily-ring')) {
+          var u = dr.used || 0, r = dr.remaining || 0;
+          if (u === 0 && r === 0) r = 100;
+          window.__riskDeskCharts.push(new Chart(document.getElementById('chart-daily-ring'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Consumed', 'Headroom'],
+              datasets: [{
+                data: [Math.max(u, 0.0001), Math.max(r, 0)],
+                backgroundColor: ['rgba(251, 191, 36, 0.95)', 'rgba(30, 41, 59, 0.88)'],
+                borderWidth: 0,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '72%',
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: { callbacks: { label: function (c) { return c.label + ': ' + Number(c.raw).toFixed(1) + '%'; } } }
+              }
+            }
+          }));
+        }
+
+        var ddr = D.drawdownRing;
+        if (ddr && document.getElementById('chart-dd-ring')) {
+          var u2 = ddr.used || 0, r2 = ddr.remaining || 0;
+          if (u2 === 0 && r2 === 0) r2 = 100;
+          window.__riskDeskCharts.push(new Chart(document.getElementById('chart-dd-ring'), {
+            type: 'doughnut',
+            data: {
+              labels: ['Drawdown used', 'Rule headroom'],
+              datasets: [{
+                data: [Math.min(Math.max(u2, 0.0001), 100), Math.max(0, r2)],
+                backgroundColor: ['rgba(244, 63, 94, 0.9)', 'rgba(30, 41, 59, 0.88)'],
+                borderWidth: 0,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '72%',
+              plugins: {
+                legend: { position: 'bottom' },
+                tooltip: { callbacks: { label: function (c) { return c.label + ': ' + Number(c.raw).toFixed(2) + '%'; } } }
+              }
+            }
+          }));
+        }
+
+        if (hint) hint.classList.add('hidden');
+        return true;
+      }
+
+      function tryBoot() {
+        if (bootCharts()) return;
+        var n = 0;
+        var t = setInterval(function () {
+          if (bootCharts() || ++n > 80) {
+            clearInterval(t);
+            if (n > 80 && document.getElementById('chart-hint')) {
+              document.getElementById('chart-hint').classList.remove('hidden');
+            }
+          }
+        }, 50);
+      }
+
+      window.addEventListener('load', tryBoot);
+    })();
+  </script>
+</body>
+</html>
